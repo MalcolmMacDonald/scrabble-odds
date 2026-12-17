@@ -2,27 +2,27 @@ using System.Diagnostics.CodeAnalysis;
 using System.Xml.Serialization;
 
 var dictionary = LoadDictionary();
-//Console.SetCursorPosition(0, 0);
-var alphabet = Enumerable.Range(0, 26).Select(i => Convert.ToChar(i + 97).ToString());
+Console.WriteLine($"{RerollOdds(3, Filter(3.Exactly(), x => x.Any(), [], dictionary)):P}");
+return;
 
-var allPairs = Enumerable.Range('a', 26)
-    .SelectMany(_ => Enumerable.Range('a', 26), (first, second) => $"{(char)Math.Min(first, second)}{(char)Math.Max(first, second)}").Distinct();
 
-List<(string, string)> letterOdds = allPairs
+/*
+var alphabet = Enumerable.Range('a', 26).Select(Convert.ToChar).ToArray();
+var allPairs = alphabet
+    .SelectMany(_ => alphabet, (first, second) => $"{(char)Math.Min(first, second)}{(char)Math.Max(first, second)}").Distinct();
+
+var letterOdds = allPairs
     .Select(c => (c, RerollOdds(3, Filter(3.Exactly(), x => x.Count() > 0, c.ToCharArray(), dictionary))))
     .OrderByDescending(pair => pair.Item2)
-    .Select(pair => (pair.c, $"{pair.Item2:P}"))
-    .ToList();
+    .Select(pair => (pair.c, $"{pair.Item2:P}"));
 
 Console.WriteLine(letterOdds.ToCollectionString());
-
-
-return;
+*/
 
 
 static float RerollOdds(int lettersInRack, Func<string, bool> filter)
 {
-    const int checkCount = 50000;
+    const int checkCount = 100000;
     return Generate(RandomStrings(lettersInRack), checkCount).Count(filter) / (float)checkCount;
 }
 
@@ -37,6 +37,12 @@ static Func<string, bool> Filter(Func<string, bool> wordLengthFilter, Func<IEnum
             .SelectMany(Permutations)
             .Distinct()
             .Where(dictionary.Contains);
+        /*if (countFilter.Invoke(validStrings))
+        {
+            Console.WriteLine(validStrings.ToCollectionString());
+            Console.WriteLine();
+        }*/
+
         return countFilter.Invoke(validStrings);
     };
 }
